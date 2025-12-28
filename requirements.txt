@@ -1,0 +1,14 @@
+# Dependências do FlowSeeker Chatbot
+# Instale com: pip install -r requirements.txt
+
+# LangGraph - Framework para grafos de estado
+langgraph>=0.2.0
+
+# LangChain Core - Componentes base
+langchain-core>=0.3.0
+
+# LangChain Ollama - Integração com Ollama
+langchain-ollama>=0.2.0
+
+# DuckDuckGo Search - Busca gratuita na internet
+duckduckgo-search>=6.0.0

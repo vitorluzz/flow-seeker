@@ -1,0 +1,51 @@
+# =============================================================================
+# Docker Compose - FlowSeeker Chatbot
+# =============================================================================
+# Orquestra o chatbot e o Ollama em containers separados
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # Ollama - LLM Server
+  # ---------------------------------------------------------------------------
+  ollama:
+    image: ollama/ollama:latest
+    container_name: flowseeker-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      # Persiste os modelos baixados
+      - ollama_data:/root/.ollama
+    # Reinicia automaticamente se falhar
+    restart: unless-stopped
+    # Health check para garantir que está pronto
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # FlowSeeker Chatbot
+  # ---------------------------------------------------------------------------
+  chatbot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flowseeker-chatbot
+    environment:
+      # Aponta para o serviço Ollama
+      - OLLAMA_HOST=http://ollama:11434
+    depends_on:
+      ollama:
+        condition: service_healthy
+    # Modo interativo para o chatbot
+    stdin_open: true
+    tty: true
+    # Reinicia se falhar
+    restart: "no"
+
+# Volume para persistir modelos do Ollama
+volumes:
+  ollama_data:
